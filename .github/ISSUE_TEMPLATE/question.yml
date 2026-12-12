@@ -1,0 +1,26 @@
+name: Question
+description: Ask a question about running, customizing, or copying a workbench-examples workspace
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      description: Short summary of your question (e.g., copying release-train standalone, custom gate laws).
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Which example(s) are you working with, and what are you trying to accomplish?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What Have You Tried?
+      description: Mention any docs checked (`docs/GETTING_STARTED.md`, `docs/COMPARISON.md`, `SUPPORT.md`) or commands already run.
+    validations:
+      required: true

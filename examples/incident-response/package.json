@@ -23,6 +23,7 @@
     "verify:gaps": "node --env-file-if-exists=.env scripts/check-gaps.mjs",
     "workflow:demo": "node --env-file-if-exists=.env scripts/demo-workflow.mjs",
     "board:serve": "node --env-file-if-exists=.env dist/board/server.js",
+    "board:start": "npm run build && npm run board:serve",
     "verify": "npm run build && npm run typecheck && npm run lint && npm test && npm run blueprint:validate && npm run verify:gaps && npm run workflow:demo"
   },
   "devDependencies": {

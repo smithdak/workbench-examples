@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify All Workspaces
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run full verification pipeline
+        run: npm run verify
+
+  hygiene:
+    name: Self-Owned, SVG & Docs Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate SVG XML well-formedness
+        run: |
+          python3 -c "
+          import glob, sys, xml.etree.ElementTree as ET
+          svgs = sorted(glob.glob('assets/**/*.svg', recursive=True))
+          if not svgs:
+              print('No SVG files found under assets/', file=sys.stderr)
+              sys.exit(1)
+          for path in svgs:
+              ET.parse(path)
+          print(f'SVG XML check OK ({len(svgs)} files parsed).')
+          "
+
+      - name: Check zero vendor tokens, zero runtime deps, SVG safety, and local assets
+        run: |
+          node -e "
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const forbidden = ['wa' + 'rp', 'ver' + 'cel', 'tan' + 'stack'];
+          const skipDirs = new Set(['node_modules', 'dist', '.git', '.workbench']);
+
+          function walk(dir, out = []) {
+            for (const entry of fs.readdirSync(dir)) {
+              if (skipDirs.has(entry) || entry === 'package-lock.json') continue;
+              const full = path.join(dir, entry);
+              const st = fs.statSync(full);
+              if (st.isDirectory()) walk(full, out);
+              else if (st.isFile()) out.push(full);
+            }
+            return out;
+          }
+
+          const errors = [];
+          const files = walk(process.cwd());
+
+          for (const file of files) {
+            const rel = path.relative(process.cwd(), file).split(path.sep).join('/');
+            const raw = fs.readFileSync(file, 'utf8');
+            const lower = raw.toLowerCase();
+
+            for (const tok of forbidden) {
+              if (lower.includes(tok)) {
+                errors.push(rel + ': contains forbidden token ' + tok);
+              }
+            }
+
+            if (path.basename(file) === 'package.json') {
+              const pkg = JSON.parse(raw);
+              if (pkg.dependencies && Object.keys(pkg.dependencies).length > 0) {
+                errors.push(rel + ': must have zero runtime dependencies');
+              }
+            }
+
+            if (rel.startsWith('assets/') && rel.endsWith('.svg')) {
+              if (!raw.includes('<svg') || !raw.includes('</svg>')) {
+                errors.push(rel + ': missing root <svg> element');
+              }
+              if (/<style\b|<script\b|<foreignObject\b/i.test(raw)) {
+                errors.push(rel + ': contains forbidden <style>, <script>, or <foreignObject>');
+              }
+              if (/\bon[a-z]+\s*=/i.test(raw)) {
+                errors.push(rel + ': contains inline event handler attribute');
+              }
+              const strippedXmlns = raw.replace(/xmlns=[\"']http:\/\/www\.w3\.org\/2000\/svg[\"']/g, '');
+              if (/https?:\/\//i.test(strippedXmlns)) {
+                errors.push(rel + ': contains external HTTP(S) URL');
+              }
+            }
+          }
+
+          const readme = fs.readFileSync('README.md', 'utf8');
+          const extImgPattern = /(?:<img[^>]+src\s*=|<source[^>]+srcset\s*=|!\[[^\]]*\]\()\s*[\"']?https?:\/\//i;
+          if (extImgPattern.test(readme)) {
+            errors.push('README.md: contains external badge or image host URL');
+          }
+
+          for (const ex of ['default-blueprint', 'incident-response', 'release-train']) {
+            const exReadmePath = path.join('examples', ex, 'README.md');
+            const exReadme = fs.readFileSync(exReadmePath, 'utf8');
+            if (extImgPattern.test(exReadme)) {
+              errors.push(exReadmePath + ': contains external image host URL');
+            }
+            const mdLinks = [...exReadme.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+            for (const href of mdLinks) {
+              if (href.startsWith('../')) {
+                errors.push(exReadmePath + ': escaping relative link ' + href);
+              }
+            }
+          }
+
+          if (errors.length > 0) {
+            console.error('Hygiene check failed:');
+            for (const e of errors) console.error(' - ' + e);
+            process.exit(1);
+          }
+          console.log('Hygiene check OK (' + files.length + ' files scanned).');
+          "

@@ -469,13 +469,53 @@ export async function startBoardServer(
 
 const entry = process.argv[1]
 if (entry !== undefined && import.meta.url === pathToFileURL(resolve(entry)).href) {
+  let activeServer: RunningBoardServer | null = null
+  let shuttingDown = false
+
+  const closeRunning = (running: RunningBoardServer): void => {
+    running.server.closeAllConnections?.()
+    void running
+      .close()
+      .then(() => {
+        process.exit(0)
+      })
+      .catch((error: unknown) => {
+        console.error('Failed to close board server cleanly:', error)
+        process.exit(1)
+      })
+  }
+
+  const handleSignal = (signal: NodeJS.Signals): void => {
+    if (shuttingDown) {
+      return
+    }
+    shuttingDown = true
+    console.log(`\nReceived ${signal}, shutting down Workbench Board...`)
+    if (activeServer !== null) {
+      closeRunning(activeServer)
+    }
+  }
+
+  const onSigint = (): void => handleSignal('SIGINT')
+  const onSigterm = (): void => handleSignal('SIGTERM')
+  process.on('SIGINT', onSigint)
+  process.on('SIGTERM', onSigterm)
+
   startBoardServer()
-    .then(({ url, board }) => {
+    .then((running) => {
+      if (shuttingDown) {
+        closeRunning(running)
+        return
+      }
+      activeServer = running
       console.log(
-        `Workbench Board listening at ${url} (storage=${board.mode})`,
+        `Workbench Board listening at ${running.url} (storage=${running.board.mode})`,
       )
+      console.log('Press Ctrl+C to stop.')
     })
     .catch((error: unknown) => {
+      process.off('SIGINT', onSigint)
+      process.off('SIGTERM', onSigterm)
       console.error('Failed to start board server:', error)
       process.exitCode = 1
     })

@@ -1,10 +1,12 @@
 # default-blueprint
 
-A standalone copy-and-go Workbench example for software delivery (`research` + `work`: `triage -> spec -> implement -> review -> end` with `scoping`, `approval`, and `handoff` gates). Default Web Board UI port: `4100`.
+> Part of [`smithdak/workbench-examples`](https://github.com/smithdak/workbench-examples) · Built on [`smithdak/workbench`](https://github.com/smithdak/workbench) · Default Port: `4100`
+
+A standalone copy-and-go Workbench example for software delivery (`research` + `work`: `triage -> spec -> implement -> review -> end` with `scoping`, `approval`, and `handoff` gates).
 
 > **Copy-and-go:** You can copy `examples/default-blueprint/` out into its own repository and run `npm install && npm run verify` directly with zero external dependencies.
 
-Every request enters through the Board's `inbox` channel, follows the Blueprint's explicit stages and human gates (`scoping`, `approval`, `handoff`), and cannot leave `implement` until the Proof Engine passes its behavioral law suite and AST mutation-gap check with **zero surviving mutants**.
+Every request enters through the Board's `inbox` channel, follows the Blueprint's explicit stages and human gates (`scoping`, `approval`, `handoff`), and cannot leave `implement` until the Proof Engine passes its behavioral law suite and AST mutation-gap check with **zero surviving mutants** (`92/92` killed).
 
 ---
 
@@ -38,6 +40,7 @@ Every request enters through the Board's `inbox` channel, follows the Blueprint'
                                           - Behavioral laws + calibrations
                                           - AST mutation gaps = 0
                                           - Evidence posted to #proofs
+                                          - `revision_needed` resets proof
 ```
 
 ---
@@ -63,10 +66,13 @@ npm run verify
 
 ### Start the Interactive Web Board UI
 
+Inside this example directory (cold-start safe—builds TypeScript first, then starts the server):
+
 ```bash
-npm run build
-npm run board:serve
+npm run board:start
 ```
+
+Or run `npm run serve:default` from the `workbench-examples` repository root (`board:serve` runs the already-compiled `dist/board/server.js`).
 
 Open `http://127.0.0.1:4100` in your browser to:
 - Switch between **#inbox**, **#work**, **#research**, and **#proofs** channels
@@ -82,11 +88,12 @@ Open `http://127.0.0.1:4100` in your browser to:
 | `build` | `tsc -p tsconfig.build.json` | Compile TypeScript in `src/` to `dist/`. |
 | `typecheck` | `tsc -p tsconfig.json --noEmit` | Strict typecheck across `src/`, `tests/`, and `vitest.config.ts`. |
 | `lint` | `eslint .` | Lint TypeScript and `.mjs` scripts. |
-| `test` | `vitest run` | Run all behavioral law, verifier, board, and validation tests. |
+| `test` | `vitest run` | Run all behavioral law, verifier, board, and validation tests (`11` tests). |
 | `blueprint:validate` | `node --env-file-if-exists=.env scripts/validate-blueprint.mjs` | Validate `blueprint/blueprint.json`, role files, and stage transitions. |
-| `verify:gaps` | `node --env-file-if-exists=.env scripts/check-gaps.mjs` | Mutate `src/blueprint/router.ts` AST and assert 0 surviving mutants. |
+| `verify:gaps` | `node --env-file-if-exists=.env scripts/check-gaps.mjs` | Mutate `src/blueprint/router.ts` AST (`92` mutants) and assert `0` surviving gaps. |
 | `workflow:demo` | `node --env-file-if-exists=.env scripts/demo-workflow.mjs` | Run an end-to-end in-memory research + feature lifecycle demo. |
-| `board:serve` | `node --env-file-if-exists=.env dist/board/server.js` | Launch the local SQLite/in-memory Board HTTP + SSE + UI server. |
+| `board:start` | `npm run build && npm run board:serve` | Build and launch the local SQLite/in-memory Board HTTP + SSE + UI server on port `4100`. |
+| `board:serve` | `node --env-file-if-exists=.env dist/board/server.js` | Launch the pre-built Board HTTP + SSE + UI server. |
 | `verify` | *(runs all checks above)* | Single end-to-end verification command. |
 
 ---
@@ -143,4 +150,8 @@ default-blueprint/
 1. **Add or modify workflow stages/roles:** Update [`blueprint/blueprint.json`](blueprint/blueprint.json) and add role guides under `blueprint/roles/`, then run `npm run blueprint:validate`.
 2. **Add new pure domain logic:** Keep business rules pure (no I/O or timers) under `src/<domain>/`.
 3. **Write an independent law suite:** Add `src/verifier/<domain>-laws.ts` using `defineLawSuite`, covering fixed edge cases, constructed reachability histories, seeded fuzzed sequences, and negative calibrations.
-4. **Gate with mutation analysis:** Wire the new file into [`scripts/check-gaps.mjs`](scripts/check-gaps.mjs) and run `npm run verify` to confirm 0 surviving mutants.
+4. **Gate with mutation analysis:** Wire the new file into [`scripts/check-gaps.mjs`](scripts/check-gaps.mjs) and run `npm run verify` to confirm `0` surviving mutants.
+
+---
+
+[All Workbench Examples](https://github.com/smithdak/workbench-examples) · [Architectural Comparison](https://github.com/smithdak/workbench-examples/blob/main/docs/COMPARISON.md) · [Core Workbench Starter](https://github.com/smithdak/workbench)

@@ -3,6 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "description": "Self-contained copy-and-go Workbench examples: software delivery, incident response, and canary release trains.",
+  "homepage": "https://github.com/smithdak/workbench-examples#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smithdak/workbench-examples.git"
+  },
+  "bugs": {
+    "url": "https://github.com/smithdak/workbench-examples/issues"
+  },
+  "keywords": [
+    "workbench",
+    "workbench-examples",
+    "typescript",
+    "state-machine",
+    "incident-response",
+    "release-engineering",
+    "mutation-testing",
+    "sqlite",
+    "zero-dependencies"
+  ],
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -21,8 +40,8 @@
     "workflow:demo": "npm run workflow:demo --workspaces",
     "check:self-owned": "node scripts/check-self-owned.mjs",
     "verify": "npm run build && npm run typecheck && npm run lint && npm test && npm run blueprint:validate && npm run verify:gaps && npm run workflow:demo && npm run check:self-owned",
-    "serve:default": "npm run board:serve -w workbench-example-default-blueprint",
-    "serve:incident": "npm run board:serve -w workbench-example-incident-response",
-    "serve:release": "npm run board:serve -w workbench-example-release-train"
+    "serve:default": "npm run build -w workbench-example-default-blueprint && npm run board:serve -w workbench-example-default-blueprint",
+    "serve:incident": "npm run build -w workbench-example-incident-response && npm run board:serve -w workbench-example-incident-response",
+    "serve:release": "npm run build -w workbench-example-release-train && npm run board:serve -w workbench-example-release-train"
   }
 }

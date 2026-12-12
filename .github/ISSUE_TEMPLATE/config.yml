@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support & Troubleshooting
+    url: https://github.com/smithdak/workbench-examples/blob/main/SUPPORT.md
+    about: Check Node.js >=22.18.0 setup, port overrides, and .workbench/ reset instructions first.
+  - name: Security Vulnerability (Private Advisory)
+    url: https://github.com/smithdak/workbench-examples/security/advisories/new
+    about: Report security vulnerabilities privately—do not open public issues for security bugs.
+  - name: Core Workbench Starter Template
+    url: https://github.com/smithdak/workbench
+    about: Visit the core starter repository for blank-template bugs, core architecture, and starter issues.

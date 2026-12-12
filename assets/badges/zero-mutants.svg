@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 22" width="234" height="22" role="img" aria-labelledby="badge-mutants-title badge-mutants-desc">
+  <title id="badge-mutants-title">ast mutants: 303/303 killed</title>
+  <desc id="badge-mutants-desc">Badge indicating 303 of 303 AST mutants killed across all three examples (92, 90, and 121).</desc>
+  <defs>
+    <clipPath id="clip-mutants">
+      <rect x="0" y="0" width="234" height="22" rx="6" ry="6"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#clip-mutants)">
+    <rect x="0" y="0" width="106" height="22" fill="#1f2630"/>
+    <rect x="106" y="0" width="128" height="22" fill="#047857"/>
+    <rect x="0" y="0" width="234" height="1" fill="#ffffff" fill-opacity="0.08"/>
+    <line x1="106" y1="0" x2="106" y2="22" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/>
+  </g>
+  <rect x="0.5" y="0.5" width="233" height="21" rx="5.5" ry="5.5" fill="none" stroke="#30363d" stroke-opacity="0.65" stroke-width="1"/>
+  <text x="53" y="15" text-anchor="middle" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">ast mutants</text>
+  <text x="170" y="15" text-anchor="middle" fill="#ffffff" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="700">303/303 killed</text>
+</svg>
