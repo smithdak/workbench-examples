@@ -1,0 +1,53 @@
+{
+  "version": "1.0",
+  "name": "incident-response",
+  "channels": ["alerts", "incidents", "postmortems", "proofs"],
+  "roles": {
+    "commander": "roles/commander.md",
+    "responder": "roles/responder.md",
+    "scribe": "roles/scribe.md"
+  },
+  "tracks": {
+    "noise": {
+      "initialStage": "triage",
+      "ownerRole": "responder",
+      "stages": {
+        "triage": {
+          "description": "Verify whether a low-severity alert is benign noise or needs active investigation.",
+          "transitions": ["end", "investigate"]
+        },
+        "end": {
+          "description": "Closed noise alert.",
+          "transitions": []
+        }
+      }
+    },
+    "active": {
+      "initialStage": "investigate",
+      "ownerRole": "commander",
+      "stages": {
+        "investigate": {
+          "description": "Confirm blast radius, customer impact, and root symptoms.",
+          "transitions": ["mitigate"]
+        },
+        "mitigate": {
+          "description": "Apply remediation and verify recovery with zero surviving proof gaps before proposing all-clear.",
+          "transitions": ["postmortem", "end"]
+        },
+        "postmortem": {
+          "description": "Publish timeline and follow-up actions for commander signoff.",
+          "transitions": ["end"]
+        },
+        "end": {
+          "description": "Incident resolved and closed.",
+          "transitions": []
+        }
+      }
+    }
+  },
+  "gates": ["commander_ack", "all_clear", "postmortem_signoff"],
+  "verificationPolicy": {
+    "requireProofBeforeAllClear": true,
+    "maxSurvivingMutants": 0
+  }
+}

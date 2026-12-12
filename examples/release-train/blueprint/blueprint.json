@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "name": "release-train",
+  "channels": ["releases", "rollouts", "audits", "proofs"],
+  "roles": {
+    "release-manager": "roles/release-manager.md",
+    "deployer": "roles/deployer.md",
+    "qa-auditor": "roles/qa-auditor.md"
+  },
+  "tracks": {
+    "standard": {
+      "initialStage": "candidate",
+      "ownerRole": "deployer",
+      "stages": {
+        "candidate": {
+          "description": "Cut release candidate and promote to staging.",
+          "transitions": ["staging"]
+        },
+        "staging": {
+          "description": "Run verification suite and obtain 0 surviving mutants before starting canary.",
+          "transitions": ["canary", "end"]
+        },
+        "canary": {
+          "description": "Observe progressive traffic slice; unhealthy metrics trigger rollback review.",
+          "transitions": ["prod", "end"]
+        },
+        "prod": {
+          "description": "Full production rollout awaiting finalization or rollback.",
+          "transitions": ["end"]
+        },
+        "end": {
+          "description": "Terminal state (shipped or rolled_back).",
+          "transitions": []
+        }
+      }
+    },
+    "hotfix": {
+      "initialStage": "candidate",
+      "ownerRole": "release-manager",
+      "stages": {
+        "candidate": {
+          "description": "Obtain hotfix approval gate and proof check before direct canary.",
+          "transitions": ["canary"]
+        },
+        "canary": {
+          "description": "Verify hotfix health on canary before prod promotion.",
+          "transitions": ["prod", "end"]
+        },
+        "prod": {
+          "description": "Hotfix rolled out to production.",
+          "transitions": ["end"]
+        },
+        "end": {
+          "description": "Terminal state (shipped or rolled_back).",
+          "transitions": []
+        }
+      }
+    }
+  },
+  "gates": ["hotfix_approval", "prod_signoff", "rollback_review"],
+  "verificationPolicy": {
+    "requireProofBeforeCanary": true,
+    "maxSurvivingMutants": 0
+  }
+}

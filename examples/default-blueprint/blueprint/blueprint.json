@@ -1,0 +1,57 @@
+{
+  "version": "1.0",
+  "name": "default-blueprint",
+  "channels": ["inbox", "research", "work", "proofs"],
+  "roles": {
+    "coordinator": "roles/coordinator.md",
+    "builder": "roles/builder.md",
+    "researcher": "roles/researcher.md"
+  },
+  "tracks": {
+    "research": {
+      "initialStage": "research",
+      "ownerRole": "researcher",
+      "stages": {
+        "research": {
+          "description": "Investigate bounded questions read-only and cite exact files or findings.",
+          "transitions": ["end", "triage", "spec"]
+        },
+        "end": {
+          "description": "Terminal state after question is answered or escalated.",
+          "transitions": []
+        }
+      }
+    },
+    "work": {
+      "initialStage": "triage",
+      "ownerRole": "builder",
+      "stages": {
+        "triage": {
+          "description": "Assess scope, inspect existing code, and decide whether a spec is needed.",
+          "transitions": ["spec", "implement"]
+        },
+        "spec": {
+          "description": "Draft technical plan and wait for human approval before implementation.",
+          "transitions": ["implement"]
+        },
+        "implement": {
+          "description": "Write code and tests, then pass behavioral proof checks with zero surviving mutants.",
+          "transitions": ["review"]
+        },
+        "review": {
+          "description": "Audit the change; either request revisions back to implement or open the handoff gate.",
+          "transitions": ["implement", "end"]
+        },
+        "end": {
+          "description": "Terminal state after human merge or close decision.",
+          "transitions": []
+        }
+      }
+    }
+  },
+  "gates": ["scoping", "approval", "handoff"],
+  "verificationPolicy": {
+    "requireProofBeforeReview": true,
+    "maxSurvivingMutants": 0
+  }
+}

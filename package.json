@@ -1,0 +1,28 @@
+{
+  "name": "workbench-examples",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained copy-and-go Workbench examples: software delivery, incident response, and canary release trains.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "workspaces": [
+    "examples/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces",
+    "blueprint:validate": "npm run blueprint:validate --workspaces",
+    "verify:gaps": "npm run verify:gaps --workspaces",
+    "workflow:demo": "npm run workflow:demo --workspaces",
+    "check:self-owned": "node scripts/check-self-owned.mjs",
+    "verify": "npm run build && npm run typecheck && npm run lint && npm test && npm run blueprint:validate && npm run verify:gaps && npm run workflow:demo && npm run check:self-owned",
+    "serve:default": "npm run board:serve -w workbench-example-default-blueprint",
+    "serve:incident": "npm run board:serve -w workbench-example-incident-response",
+    "serve:release": "npm run board:serve -w workbench-example-release-train"
+  }
+}

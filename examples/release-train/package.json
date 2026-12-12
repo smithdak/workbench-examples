@@ -1,0 +1,37 @@
+{
+  "name": "workbench-example-release-train",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Release train Workbench example: candidate staging, proof-gated canary rollouts, freeze signoffs, and deterministic rollback review.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "blueprint:validate": "node --env-file-if-exists=.env scripts/validate-blueprint.mjs",
+    "verify:gaps": "node --env-file-if-exists=.env scripts/check-gaps.mjs",
+    "workflow:demo": "node --env-file-if-exists=.env scripts/demo-workflow.mjs",
+    "board:serve": "node --env-file-if-exists=.env dist/board/server.js",
+    "verify": "npm run build && npm run typecheck && npm run lint && npm test && npm run blueprint:validate && npm run verify:gaps && npm run workflow:demo"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^22.15.0",
+    "@typescript-eslint/eslint-plugin": "^8.50.0",
+    "@typescript-eslint/parser": "^8.50.0",
+    "eslint": "^9.39.2",
+    "typescript": "^5.9.2",
+    "vitest": "^4.1.12"
+  }
+}
